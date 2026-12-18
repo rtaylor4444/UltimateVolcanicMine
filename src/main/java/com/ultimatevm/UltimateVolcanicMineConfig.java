@@ -16,6 +16,32 @@ public interface UltimateVolcanicMineConfig extends Config
 		NUMBER
 	}
 
+	/** Who the strategy coach plays for: solo, or one of the duo strategy's two roles. */
+	enum CoachTeam
+	{
+		SOLO("Solo"),
+		DUO_WEST("Duo: West role"),
+		DUO_EAST("Duo: East role");
+
+		private final String label;
+
+		CoachTeam(String label)
+		{
+			this.label = label;
+		}
+
+		boolean isDuo()
+		{
+			return this != SOLO;
+		}
+
+		@Override
+		public String toString()
+		{
+			return label;
+		}
+	}
+
 	@ConfigSection(
 			name = "Display",
 			description = "All the options for how your interface to look",
@@ -119,11 +145,97 @@ public interface UltimateVolcanicMineConfig extends Config
 	{
 		return false;
 	}
+	@ConfigItem(
+			keyName = "showBoulderHealth",
+			name = "Show Boulder Health",
+			description = "Shows the boulder's remaining HP above it",
+			position = 9,
+			section = display
+	)
+	default boolean showBoulderHealth()
+	{
+		return false;
+	}
+
+	@ConfigSection(
+			name = "Strategy Coach",
+			description = "Step-by-step guidance for solo and duo games",
+			position = 1,
+			closedByDefault = false
+	)
+	String strategyCoach = "strategyCoach";
+	@ConfigItem(
+			keyName = "showGuide",
+			name = "Show Coach",
+			description = "Shows the next step to take",
+			position = 0,
+			section = strategyCoach
+	)
+	default boolean showGuide()
+	{
+		return false;
+	}
+	@ConfigItem(
+			keyName = "coachTeam",
+			name = "Team & Role",
+			description = "Solo, or your role in a duo (West or East)"
+				+ "Duo: East comes down the East stairs, mines B1-B3 from the east and does the C/B check run around 5:00. Each player picks their own role; a solo game is always coached solo",
+			position = 1,
+			section = strategyCoach
+	)
+	default CoachTeam coachTeam()
+	{
+		return CoachTeam.SOLO;
+	}
+	@ConfigItem(
+			keyName = "coachHighlight",
+			name = "Highlights",
+			description = "Highlights the spot the current step is about",
+			position = 2,
+			section = strategyCoach
+	)
+	default boolean coachHighlight()
+	{
+		return true;
+	}
+	@ConfigItem(
+			keyName = "coachPath",
+			name = "Route Tiles",
+			description = "Draws the route to the current and next step",
+			position = 3,
+			section = strategyCoach
+	)
+	default boolean coachPath()
+	{
+		return true;
+	}
+	@ConfigItem(
+			keyName = "coachChat",
+			name = "Steps in Chat",
+			description = "Says each new step from the coach in the game chat",
+			position = 4,
+			section = strategyCoach
+	)
+	default boolean coachChat()
+	{
+		return false;
+	}
+	@ConfigItem(
+			keyName = "guideConsoleOutput",
+			name = "Decisions in Chat",
+			description = "Prints the coach's decisions to the chat and console",
+			position = 5,
+			section = strategyCoach
+	)
+	default boolean guideConsoleOutput()
+	{
+		return false;
+	}
 
 	@ConfigSection(
 			name = "Timing",
 			description = "Options on how to display timed objects",
-			position = 1,
+			position = 2,
 			closedByDefault = false
 	)
 	String timing = "timing";
@@ -187,7 +299,7 @@ public interface UltimateVolcanicMineConfig extends Config
 	@ConfigSection(
 			name = "Notifications",
 			description = "All the options for how you want to customize your notifications",
-			position = 2,
+			position = 3,
 			closedByDefault = false
 	)
 	String notifications = "notifications";
@@ -320,7 +432,7 @@ public interface UltimateVolcanicMineConfig extends Config
 	@ConfigSection(
 			name = "Predicted Pre Reset Fix",
 			description = "Options for customizing your predicted vent fix",
-			position = 3,
+			position = 4,
 			closedByDefault = false
 	)
 	String preresetfix = "predicted pre reset fix";
@@ -397,7 +509,7 @@ public interface UltimateVolcanicMineConfig extends Config
 	@ConfigSection(
 			name = "Pickaxe Protection",
 			description = "Options for customizing your predicted vent fix",
-			position = 4,
+			position = 5,
 			closedByDefault = true
 	)
 	String pickaxeprotection = "pickaxe protection";
@@ -469,7 +581,7 @@ public interface UltimateVolcanicMineConfig extends Config
 	@ConfigSection(
 			name = "Team Size Manager",
 			description = "Notifications for any unexpected team size changes",
-			position = 5,
+			position = 6,
 			closedByDefault = true
 	)
 	String teamSize = "team size";
@@ -512,68 +624,12 @@ public interface UltimateVolcanicMineConfig extends Config
 	}
 
 	@ConfigSection(
-			name = "Solo",
-			description = "Solo-specific helpers",
-			position = 6,
-			closedByDefault = true
-	)
-	String solo = "solo";
-	@ConfigItem(
-			keyName = "showBoulderHealth",
-			name = "Show Boulder Health",
-			description = "Displays current boulder HP above the boulder",
-			position = 0,
-			section = solo
-	)
-	default boolean showBoulderHealth()
-	{
-		return false;
-	}
-	@ConfigItem(
-			keyName = "showGuide",
-			name = "Guide",
-			description = "Displays a green indicator when vents A and B are known and stability is predicted safe before the 5-minute vent reset",
-			position = 1,
-			section = solo
-	)
-	default boolean showGuide()
-	{
-		return false;
-	}
-	@ConfigItem(
-			keyName = "guideHealth",
-			name = "Guide Health",
-			description = "The minimum stability the guide will require after the 5-minute vent reset (dips before the reset are fine as long as stability never hits 0)",
-			position = 2,
-			section = solo
-	)
-	@Range(
-			max = 100,
-			min = 1
-	)
-	default int guideHealth()
-	{
-		return 1;
-	}
-
-	@ConfigSection(
 			name = "Game chat output",
 			description = "Options for diagnostic text printed to the game chat and console",
 			position = 7,
 			closedByDefault = true
 	)
 	String gameChatOutput = "gameChatOutput";
-	@ConfigItem(
-			keyName = "guideConsoleOutput",
-			name = "Guide Printout",
-			description = "Print the Guide's output to the game chat and console",
-			position = 0,
-			section = gameChatOutput
-	)
-	default boolean guideConsoleOutput()
-	{
-		return false;
-	}
 	@ConfigItem(
 			keyName = "mineStatusPredictionConsoleOutput",
 			name = "Mine Status Predictions",
@@ -585,4 +641,5 @@ public interface UltimateVolcanicMineConfig extends Config
 	{
 		return false;
 	}
+
 }
